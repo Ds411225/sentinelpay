@@ -37,8 +37,10 @@ services:
       - "15672:15672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 3s
-      retries: 40
+      interval: 5s
+      timeout: 10s
+      start_period: 30s
+      retries: 60
 
   fraud-mcp:
     <<: *service
