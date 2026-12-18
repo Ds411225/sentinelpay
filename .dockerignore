@@ -1,0 +1,10 @@
+bin/
+obj/
+.git
+.github
+infra
+docs
+scripts
+tests
+*.md
+!policies/*.md

@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build + testes (.NET 9)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet --version
+      - name: Restore
+        run: dotnet restore SentinelPay.slnx
+      - name: Build
+        run: dotnet build SentinelPay.slnx -c Release --no-restore
+      - name: Testes (domínio, RAG, agente, MCP)
+        run: dotnet test SentinelPay.slnx -c Release --no-build --logger "console;verbosity=normal"
+
+  terraform:
+    name: Terraform AWS (fmt + validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/aws
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive -diff
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  e2e:
+    name: E2E com caos (RabbitMQ + Postgres + 4 serviços)
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sobe a stack
+        run: docker compose up -d --build
+      - name: Carga, caos, duplicatas, mensagem envenenada e invariantes
+        run: python3 scripts/e2e.py
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail 80
+      - if: always()
+        run: docker compose down -v
+
+  image-scan:
+    name: Imagem + Trivy
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target payments-api -t sentinelpay/payments-api:ci .
+      - name: Roda como não-root
+        run: test "$(docker run --rm --entrypoint id sentinelpay/payments-api:ci -u)" != "0"
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: sentinelpay/payments-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

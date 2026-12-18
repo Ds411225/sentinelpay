@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../SentinelPay.Infrastructure/SentinelPay.Infrastructure.csproj" />
+    <ProjectReference Include="../SentinelPay.Ai/SentinelPay.Ai.csproj" />
+    <None Include="../../policies/**/*.md" LinkBase="policies" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

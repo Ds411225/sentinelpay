@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+.terraform/
+*.tfstate*
+__pycache__/

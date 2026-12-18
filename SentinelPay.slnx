@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SentinelPay.Domain/SentinelPay.Domain.csproj" />
+    <Project Path="src/SentinelPay.Ai/SentinelPay.Ai.csproj" />
+    <Project Path="src/SentinelPay.Infrastructure/SentinelPay.Infrastructure.csproj" />
+    <Project Path="src/SentinelPay.PaymentsApi/SentinelPay.PaymentsApi.csproj" />
+    <Project Path="src/SentinelPay.FraudWorker/SentinelPay.FraudWorker.csproj" />
+    <Project Path="src/SentinelPay.LedgerWorker/SentinelPay.LedgerWorker.csproj" />
+    <Project Path="src/SentinelPay.FraudMcp/SentinelPay.FraudMcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SentinelPay.Tests/SentinelPay.Tests.csproj" />
+  </Folder>
+</Solution>

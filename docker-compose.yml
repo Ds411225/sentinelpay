@@ -1,0 +1,82 @@
+name: sentinelpay
+
+x-service: &service
+  build:
+    context: .
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
+x-env: &env
+  PG_CONNECTION: Host=postgres;Database=sentinelpay;Username=postgres;Password=sentinel;Maximum Pool Size=40
+  RABBIT_URI: amqp://sentinel:sentinel@rabbitmq:5672/
+  MCP_TOKEN: dev-only-token
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: sentinel
+      POSTGRES_DB: sentinelpay
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sentinelpay"]
+      interval: 2s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: sentinel
+      RABBITMQ_DEFAULT_PASS: sentinel
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 3s
+      retries: 40
+
+  fraud-mcp:
+    <<: *service
+    build:
+      context: .
+      target: fraud-mcp
+    environment:
+      <<: *env
+
+  fraud-worker:
+    <<: *service
+    build:
+      context: .
+      target: fraud-worker
+    environment:
+      <<: *env
+      MCP_URL: http://fraud-mcp:8080/
+      # LLM_BASE_URL / LLM_MODEL / LLM_API_KEY: troque o modelo roteirizado por um LLM real
+    ports:
+      - "8081:8080"
+
+  ledger-worker:
+    <<: *service
+    build:
+      context: .
+      target: ledger-worker
+    environment:
+      <<: *env
+      LEDGER_FAIL_RATE: "0.1"
+    ports:
+      - "8082:8080"
+
+  payments-api:
+    <<: *service
+    build:
+      context: .
+      target: payments-api
+    environment:
+      <<: *env
+    ports:
+      - "8080:8080"
