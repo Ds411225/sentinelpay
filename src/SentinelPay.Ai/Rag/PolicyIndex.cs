@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using SentinelPay.Ai.Mcp;
@@ -139,16 +138,11 @@ public sealed class PolicyIndex
 
     public static string[] Tokenize(string text)
     {
-        var normalized = text.ToLowerInvariant().Normalize(NormalizationForm.FormD);
-        var clean = new StringBuilder(normalized.Length);
-        foreach (var ch in normalized)
+        // remoção de acentos por tabela: funciona também com InvariantGlobalization (sem ICU)
+        var clean = new StringBuilder(text.Length);
+        foreach (var raw in text.ToLowerInvariant())
         {
-            var category = CharUnicodeInfo.GetUnicodeCategory(ch);
-            if (category == UnicodeCategory.NonSpacingMark)
-            {
-                continue;
-            }
-
+            var ch = FoldAccent(raw);
             clean.Append(char.IsLetterOrDigit(ch) || ch == '-' ? ch : ' ');
         }
 
@@ -159,6 +153,18 @@ public sealed class PolicyIndex
             .Select(Stem)
             .ToArray();
     }
+
+    private static char FoldAccent(char ch) => ch switch
+    {
+        'á' or 'à' or 'â' or 'ã' or 'ä' => 'a',
+        'é' or 'è' or 'ê' or 'ë' => 'e',
+        'í' or 'ì' or 'î' or 'ï' => 'i',
+        'ó' or 'ò' or 'ô' or 'õ' or 'ö' => 'o',
+        'ú' or 'ù' or 'û' or 'ü' => 'u',
+        'ç' => 'c',
+        'ñ' => 'n',
+        _ => ch,
+    };
 
     // stemming leve para plural em português
     private static string Stem(string token) =>

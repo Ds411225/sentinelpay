@@ -4,23 +4,23 @@ resource "aws_db_subnet_group" "main" {
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier                    = var.name
-  engine                        = "postgres"
-  engine_version                = "17"
-  instance_class                = "db.t4g.medium"
-  allocated_storage             = 50
-  storage_encrypted             = true
-  db_name                       = "sentinelpay"
-  username                      = "sentinel"
-  manage_master_user_password   = true
-  multi_az                      = var.multi_az
-  db_subnet_group_name          = aws_db_subnet_group.main.name
-  vpc_security_group_ids        = [aws_security_group.data.id]
-  backup_retention_period       = 7
-  deletion_protection           = true
-  performance_insights_enabled  = true
-  skip_final_snapshot           = false
-  final_snapshot_identifier     = "${var.name}-final"
+  identifier                   = var.name
+  engine                       = "postgres"
+  engine_version               = "17"
+  instance_class               = "db.t4g.medium"
+  allocated_storage            = 50
+  storage_encrypted            = true
+  db_name                      = "sentinelpay"
+  username                     = "sentinel"
+  manage_master_user_password  = true
+  multi_az                     = var.multi_az
+  db_subnet_group_name         = aws_db_subnet_group.main.name
+  vpc_security_group_ids       = [aws_security_group.data.id]
+  backup_retention_period      = 7
+  deletion_protection          = true
+  performance_insights_enabled = true
+  skip_final_snapshot          = false
+  final_snapshot_identifier    = "${var.name}-final"
 
   iam_database_authentication_enabled = true
 }
